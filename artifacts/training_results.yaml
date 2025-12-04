@@ -1,0 +1,255 @@
+breakout_expert:
+  feature_count: 30
+  metrics:
+    training:
+      accuracy: 0.7155774245100514
+      f1_score: 0.5027571502095434
+      precision: 0.7100726895119418
+      recall: 0.3891418165262918
+      roc_auc: 0.7724982347364986
+    validation:
+      accuracy: 0.6795626576955425
+      f1_score: 0.42255228857229465
+      precision: 0.632486388384755
+      recall: 0.31725079654073735
+      roc_auc: 0.6968232852696677
+  model_path: artifacts\breakout_expert.joblib
+data_unification:
+  class_distribution:
+    0: 23425
+    1: 13729
+  features_count: 95
+  test_samples: 7431
+  total_samples: 37154
+  train_samples: 23778
+  val_samples: 5945
+ensemble_evaluation:
+  breakout_test_metrics:
+    accuracy: 0.6674740950074014
+    roc_auc: 0.6843027716262948
+  ensemble_metrics:
+    accuracy: 0.6619566680123806
+    brier_score: 0.21341095859809806
+    f1_score: 0.49211484027496966
+    precision: 0.5531818181818182
+    recall: 0.44319009468317555
+    roc_auc: 0.6768290114038
+  test_samples: 7431
+  trend_test_metrics:
+    accuracy: 0.6602072399407886
+    roc_auc: 0.6621732901878817
+gating_system:
+  feature_count: 16
+  metrics:
+    training:
+      accuracy: 0.7259231222138111
+      brier_score: 0.1773905130053512
+      f1_score: 0.6008941147651418
+      precision: 0.6504043484024924
+      recall: 0.5583883450944684
+      roc_auc: 0.7899779267661927
+    validation:
+      accuracy: 0.6693019343986544
+      brier_score: 0.21483690658754018
+      f1_score: 0.5085
+      precision: 0.5640599001663894
+      recall: 0.4629039599453801
+      roc_auc: 0.6898415613801493
+  model_path: artifacts\gating_system.joblib
+metadata:
+  python_version: 3.13.2 (tags/v3.13.2:4f8bb39, Feb  4 2025, 15:23:48) [MSC v.1942
+    64 bit (AMD64)]
+  system_config:
+    data:
+      features:
+        categories:
+        - price_action
+        - volume
+        - volatility
+        - momentum
+        - trend
+        - support_resistance
+        - market_structure
+        total_count: 30
+      labels:
+        avg_holding_period_minutes: 57
+        classes:
+          buy: 1
+          hold: filtered_out
+          sell: 0
+        expected_distribution:
+          buy: 0.5
+          sell: 0.5
+      processed_data_dir: data/processed
+      raw_data_dir: data/raw
+      symbols:
+      - BTCUSDT
+      - ETHUSDT
+    logging:
+      backtest_log: logs/backtest.log
+      file: logs/apex_lite.log
+      format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+      level: INFO
+      training_log: logs/training.log
+      validation_log: logs/validation.log
+    models:
+      artifacts_dir: artifacts
+      calibration:
+        method: isotonic
+      experts:
+        breakout:
+          algorithm: LGBM
+          focus: squeeze_momentum
+          name: Breakout Expert
+        trend:
+          algorithm: LGBM
+          focus: trend_regime
+          name: Trend Expert
+      gating:
+        algorithm: LogisticRegression
+        name: Expert Gating
+        regularization: L2
+    system:
+      mode: crypto-only
+      name: APEX-Lite
+      version: 1.0.0
+    validation:
+      embargo_minutes: 60
+      method: purged_kfold
+      metrics:
+      - roc_auc
+      - brier_score
+      - ks_test
+      - precision
+      - recall
+      - f1_score
+      n_splits: 5
+  timestamp: '2025-09-08T10:51:17.345414'
+  training_config:
+    calibration:
+      cv_folds: 3
+      method: isotonic
+    cross_validation:
+      embargo:
+        minutes: 60
+      method: purged_kfold
+      n_splits: 5
+      purge:
+        minutes: 30
+    early_stopping:
+      min_delta: 0.001
+      patience: 100
+    experts:
+      breakout:
+        feature_groups:
+        - squeeze_*
+        - momentum_*
+        - volatility_*
+        - volume_*
+        - bb_*
+        - kc_*
+        model_type: lgbm
+        params:
+          bagging_fraction: 0.8
+          bagging_freq: 5
+          boosting_type: gbdt
+          early_stopping_rounds: 100
+          feature_fraction: 0.8
+          learning_rate: 0.05
+          metric: binary_logloss
+          n_estimators: 1000
+          num_leaves: 31
+          objective: binary
+          random_state: 42
+          verbose: -1
+      trend:
+        feature_groups:
+        - trend_*
+        - ema_*
+        - sma_*
+        - macd_*
+        - adx_*
+        - regime_*
+        - slope_*
+        model_type: lgbm
+        params:
+          bagging_fraction: 0.8
+          bagging_freq: 5
+          boosting_type: gbdt
+          early_stopping_rounds: 100
+          feature_fraction: 0.8
+          learning_rate: 0.05
+          metric: binary_logloss
+          n_estimators: 1000
+          num_leaves: 31
+          objective: binary
+          random_state: 42
+          verbose: -1
+    feature_selection:
+      importance_threshold: 0.001
+      method: importance
+      top_k: 30
+    gating:
+      input_features:
+      - breakout_proba
+      - trend_proba
+      - market_regime
+      - volatility_regime
+      model_type: logistic_regression
+      params:
+        C: 1.0
+        max_iter: 1000
+        penalty: l2
+        random_state: 42
+        solver: liblinear
+    metrics:
+      classification:
+      - roc_auc
+      - precision
+      - recall
+      - f1_score
+      - accuracy
+      primary: roc_auc
+      probabilistic:
+      - brier_score
+      - log_loss
+      statistical:
+      - ks_test
+      thresholds:
+        aggressive: 0.4
+        conservative: 0.6
+        default: 0.5
+    model_saving:
+      save_best_only: true
+      save_format: joblib
+      timestamp: true
+      versioning: true
+    training:
+      class_balance:
+        method: none
+        target_ratio: 0.5
+      random_state: 42
+      test_size: 0.2
+      unified_dataset:
+        binary_target: true
+        combine_symbols: true
+        filter_hold: true
+        min_samples_per_class: 1000
+      validation_size: 0.2
+  training_duration: calculated_separately
+trend_expert:
+  feature_count: 30
+  metrics:
+    training:
+      accuracy: 0.6995121540920178
+      f1_score: 0.46912846422468235
+      precision: 0.6755831371709823
+      recall: 0.3593216480764853
+      roc_auc: 0.75517058145405
+    validation:
+      accuracy: 0.6647603027754415
+      f1_score: 0.3918217882209338
+      precision: 0.5944444444444444
+      recall: 0.29221665908056443
+      roc_auc: 0.6669626015683557
+  model_path: artifacts\trend_expert.joblib

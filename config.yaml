@@ -1,0 +1,104 @@
+# APEX-Lite System Configuration
+# Configurações gerais do sistema de trading
+
+system:
+  name: "APEX-Lite"
+  version: "1.0.0"
+  mode: "crypto-only"
+  
+data:
+  data_path: "data"
+  symbols:
+    - "BTCUSDT"
+    - "ETHUSDT"
+  timeframe: "1m"
+  years_history: 5
+
+features:
+  total_count: 30
+  categories:
+    - "price_action"
+    - "volume"
+    - "volatility"
+    - "momentum"
+    - "trend"
+    - "support_resistance"
+    - "market_structure"
+
+labeling:
+  classes:
+    buy: 1
+    sell: 0
+    hold: "filtered_out"
+  avg_holding_period_minutes: 57
+  expected_distribution:
+    buy: 0.50
+    sell: 0.50
+
+models:
+  # Diretório para artefatos de modelos
+  artifacts_dir: "artifacts"
+  
+  # Especialistas
+  experts:
+    breakout:
+      name: "Breakout Expert"
+      algorithm: "LGBM"
+      focus: "squeeze_momentum"
+      
+    trend:
+      name: "Trend Expert"
+      algorithm: "LGBM"
+      focus: "trend_regime"
+  
+  # Sistema de gating
+  gating:
+    name: "Expert Gating"
+    algorithm: "LogisticRegression"
+    regularization: "L2"
+    
+  # Calibração
+  calibration:
+    method: "isotonic"
+    
+validation:
+  # Purged K-Fold
+  method: "purged_kfold"
+  n_splits: 5
+  embargo_minutes: 60
+  
+  # Métricas de avaliação
+  metrics:
+    - "roc_auc"
+    - "brier_score"
+    - "ks_test"
+    - "precision"
+    - "recall"
+    - "f1_score"
+
+risk:
+  base_risk_pct: 0.15
+  base_risk_per_trade: 0.01
+  max_daily_risk_pct: 1.0
+  max_position_usd: 1000
+  consecutive_losses_limit: 3
+  daily_dd_limit_pct: 3.0
+  cooldown_minutes: 5
+  max_position_size: 0.10
+  max_total_exposure: 0.80
+  max_correlation_exposure: 0.30
+  max_daily_risk: 0.02
+  max_daily_loss: 0.05
+  max_daily_trades: 50
+  max_consecutive_losses: 5
+  max_drawdown: 0.15
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/apex_lite.log"
+  
+  # Logs específicos
+  training_log: "logs/training.log"
+  backtest_log: "logs/backtest.log"
+  validation_log: "logs/validation.log"

@@ -1,0 +1,95 @@
+# APEX-Lite System Configuration
+# Configurações gerais do sistema de trading
+
+system:
+  name: "APEX-Lite"
+  version: "1.0.0"
+  mode: "crypto-only"
+  
+data:
+  # Diretórios de dados
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  
+  # Símbolos suportados
+  symbols:
+    - "BTCUSDT"
+    - "ETHUSDT"
+  
+  # Configurações de features
+  features:
+    total_count: 30
+    categories:
+      - "price_action"
+      - "volume"
+      - "volatility"
+      - "momentum"
+      - "trend"
+      - "support_resistance"
+      - "market_structure"
+  
+  # Configurações de labels
+  labels:
+    classes:
+      buy: 1
+      sell: 0
+      hold: "filtered_out"  # Hold é removido no treinamento
+    
+    # Período de retenção médio
+    avg_holding_period_minutes: 57
+    
+    # Distribuição esperada (após filtrar Hold)
+    expected_distribution:
+      buy: 0.50
+      sell: 0.50
+
+models:
+  # Diretório para artefatos de modelos
+  artifacts_dir: "artifacts"
+  
+  # Especialistas
+  experts:
+    breakout:
+      name: "Breakout Expert"
+      algorithm: "LGBM"
+      focus: "squeeze_momentum"
+      
+    trend:
+      name: "Trend Expert"
+      algorithm: "LGBM"
+      focus: "trend_regime"
+  
+  # Sistema de gating
+  gating:
+    name: "Expert Gating"
+    algorithm: "LogisticRegression"
+    regularization: "L2"
+    
+  # Calibração
+  calibration:
+    method: "isotonic"
+    
+validation:
+  # Purged K-Fold
+  method: "purged_kfold"
+  n_splits: 5
+  embargo_minutes: 60
+  
+  # Métricas de avaliação
+  metrics:
+    - "roc_auc"
+    - "brier_score"
+    - "ks_test"
+    - "precision"
+    - "recall"
+    - "f1_score"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/apex_lite.log"
+  
+  # Logs específicos
+  training_log: "logs/training.log"
+  backtest_log: "logs/backtest.log"
+  validation_log: "logs/validation.log"

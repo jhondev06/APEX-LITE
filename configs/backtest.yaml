@@ -1,0 +1,212 @@
+# APEX-Lite Backtest Configuration
+# Configurações para backtesting e validação de performance
+
+backtest:
+  # Período de teste
+  period:
+    start_date: "2024-01-01"
+    end_date: "2024-12-31"
+    
+  # Dados para backtest
+  data:
+    symbols:
+      - "BTCUSDT"
+      - "ETHUSDT"
+    
+    # Timeframe
+    timeframe: "1m"  # 1 minuto
+    
+    # Fonte dos dados
+    source: "processed"  # Usar dados já processados
+    
+  # Configurações de trading
+  trading:
+    # Capital inicial
+    initial_capital: 10000.0
+    
+    # Tamanho da posição
+    position_sizing:
+      method: "fixed_fraction"
+      fraction: 0.02  # 2% do capital por trade
+      max_position: 0.1  # Máximo 10% do capital
+      
+    # Custos de transação
+    transaction_costs:
+      commission: 0.001  # 0.1% por trade
+      slippage: 0.0005   # 0.05% de slippage
+      
+    # Configurações de risco
+    risk_management:
+      max_drawdown: 0.15  # Máximo 15% de drawdown
+      stop_loss: 0.02     # Stop loss de 2%
+      take_profit: 0.04   # Take profit de 4%
+      
+      # Position limits
+      max_positions: 5
+      max_daily_trades: 20
+      
+# Configurações dos Modelos
+models:
+  # Ensemble configuration
+  ensemble:
+    method: "gating"  # Usar sistema de gating
+    
+    # Thresholds de decisão
+    thresholds:
+      buy: 0.6   # Threshold para sinal de compra
+      sell: 0.4  # Threshold para sinal de venda
+      
+    # Confidence filtering
+    min_confidence: 0.55
+    
+  # Especialistas
+  experts:
+    breakout:
+      weight: 0.5
+      active: true
+      
+    trend:
+      weight: 0.5
+      active: true
+      
+  # Gating system
+  gating:
+    active: true
+    confidence_boost: 0.1
+
+# Métricas de Performance
+metrics:
+  # Retorno
+  returns:
+    - "total_return"
+    - "annualized_return"
+    - "excess_return"
+    - "risk_adjusted_return"
+    
+  # Risco
+  risk:
+    - "volatility"
+    - "max_drawdown"
+    - "var_95"
+    - "cvar_95"
+    
+  # Ratios
+  ratios:
+    - "sharpe_ratio"
+    - "sortino_ratio"
+    - "calmar_ratio"
+    - "information_ratio"
+    
+  # Trading específico
+  trading:
+    - "win_rate"
+    - "profit_factor"
+    - "avg_win"
+    - "avg_loss"
+    - "max_consecutive_wins"
+    - "max_consecutive_losses"
+    
+  # Timing
+  timing:
+    - "avg_trade_duration"
+    - "trades_per_day"
+    - "market_exposure"
+
+# Benchmark
+benchmark:
+  # Buy & Hold comparison
+  buy_hold:
+    symbols:
+      - "BTCUSDT"
+      - "ETHUSDT"
+    weights:
+      BTCUSDT: 0.6
+      ETHUSDT: 0.4
+      
+  # Market index (se disponível)
+  market_index:
+    symbol: "BTCUSDT"  # Usar BTC como proxy do mercado crypto
+    
+# Análise de Sinais
+signal_analysis:
+  # Distribuição de sinais
+  signal_distribution:
+    analyze: true
+    by_hour: true
+    by_day: true
+    by_month: true
+    
+  # Qualidade dos sinais
+  signal_quality:
+    precision_by_confidence: true
+    recall_by_confidence: true
+    roc_curve: true
+    
+  # Feature importance
+  feature_analysis:
+    importance_ranking: true
+    correlation_analysis: true
+    
+# Validação Out-of-Sample
+validation:
+  # Walk-forward analysis
+  walk_forward:
+    enabled: true
+    window_size: "3M"  # 3 meses
+    step_size: "1M"    # 1 mês
+    
+  # Monte Carlo
+  monte_carlo:
+    enabled: true
+    n_simulations: 1000
+    confidence_intervals: [0.05, 0.95]
+    
+# Relatórios
+reporting:
+  # Formato dos relatórios
+  format: "html"
+  
+  # Gráficos
+  plots:
+    - "equity_curve"
+    - "drawdown_curve"
+    - "returns_distribution"
+    - "signal_distribution"
+    - "feature_importance"
+    - "confusion_matrix"
+    
+  # Tabelas
+  tables:
+    - "performance_summary"
+    - "trade_summary"
+    - "monthly_returns"
+    - "signal_analysis"
+    
+  # Exportar dados
+  export:
+    trades: "csv"
+    signals: "csv"
+    metrics: "json"
+    
+# Configurações de Output
+output:
+  # Diretórios
+  results_dir: "results/backtest"
+  plots_dir: "results/plots"
+  reports_dir: "results/reports"
+  
+  # Arquivos
+  summary_file: "backtest_summary.json"
+  trades_file: "trades.csv"
+  signals_file: "signals.csv"
+  
+# Debugging
+debug:
+  verbose: true
+  save_intermediate: true
+  plot_signals: true
+  
+  # Logging específico
+  log_trades: true
+  log_signals: true
+  log_performance: true

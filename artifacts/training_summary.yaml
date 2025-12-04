@@ -1,0 +1,23 @@
+APEX-Lite Training Summary:
+  Data:
+    Features: 95
+    Symbols:
+    - BTCUSDT
+    - ETHUSDT
+    Total Samples: 37154
+  Ensemble Performance:
+    Accuracy (Test): 0.6619566680123806
+    F1-Score (Test): 0.49211484027496966
+    ROC-AUC (Test): 0.6768290114038
+  Models:
+    Breakout Expert:
+      Features: 30
+      ROC-AUC (Val): 0.6968232852696677
+    Gating System:
+      Features: 16
+      ROC-AUC (Val): 0.6898415613801493
+    Trend Expert:
+      Features: 30
+      ROC-AUC (Val): 0.6669626015683557
+  Status: SUCCESS
+  Timestamp: '2025-09-08 10:51:17'
