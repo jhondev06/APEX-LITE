@@ -448,3 +448,35 @@ personal_configs/
 !*example*
 !*template*
 !*sample*
+
+# ============================================================
+# APEX-LITE ESPECÍFICO - NÃO COMMITAR!
+# ============================================================
+
+# Config com credenciais MT5 (SENHA!)
+config.yaml
+
+# Virtual environment MT5
+venv_mt5/
+
+# Artifacts (modelos treinados - muito grandes)
+artifacts/
+
+# Dados de mercado baixados
+data/mt5/
+
+# Logs de operação
+logs/
+
+# Gemini/Antigravity brain (dados de sessão AI)
+.gemini/
+
+# VS Code settings
+.vscode/
+
+# Agent workflows (contém credenciais)
+.agent/
+
+# Arquivos de estado do sistema
+*.state
+*.checkpoint

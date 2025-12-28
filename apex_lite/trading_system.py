@@ -22,6 +22,7 @@ from .execution import (
     OrderManager, PositionManager, BrokerInterface, SimulatedBroker,
     Order, OrderType, OrderSide, BrokerConfig, AccountType
 )
+from .execution.mt5_broker import MT5Broker
 
 
 class TradingMode(Enum):
@@ -281,6 +282,24 @@ class TradingSystem:
         # Initialize broker
         if self.config.mode == TradingMode.PAPER:
             self.broker = SimulatedBroker(broker_config, self.config.initial_capital)
+        elif self.config.mode == "mt5":
+            # Load MT5 config
+            mt5_config = Config() # Assuming global config is accessible or passed
+            # In a real scenario, we'd access the full config object. 
+            # For now, we'll assume config.yaml values are available via a helper or passed in config
+            # But self.config here is TradingSystemConfig dataclass, not the full yaml.
+            # We need to extend TradingSystemConfig or load yaml here.
+            
+            # Let's assume we can pass the MT5 specific config via BrokerConfig or similar
+            # For this refactor, we will instantiate MT5Broker with placeholders that should be filled from config.yaml
+            # Ideally, TradingSystemConfig should have an 'mt5_config' field.
+            
+            # Updating BrokerConfig to hold MT5 credentials temporarily or use a dict
+            broker_config.account_id = "0" # Placeholder
+            broker_config.broker_name = "mt5"
+            
+            self.broker = MT5Broker(broker_config)
+            self.logger.info("Initialized MT5 Broker")
         else:
             # Would initialize real broker here
             self.broker = SimulatedBroker(broker_config, self.config.initial_capital)

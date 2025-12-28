@@ -250,19 +250,21 @@ class TrendExpert:
             y_val_prep, val_pred, val_proba, "Validation"
         )
         
-        # Calibrar probabilidades
-        logger.info("Calibrando probabilidades...")
+        # Calibrar probabilidades usando dados de VALIDAÇÃO (evita data leakage)
+        logger.info("Calibrando probabilidades com dados de validação...")
         # Criar modelo base sem early stopping para calibração
         base_model_params = self.model_params.copy()
         base_model_params.pop('early_stopping_rounds', None)
         base_model = LGBMClassifier(**base_model_params)
         
+        # Calibrar com cv=3 usando dados de VALIDAÇÃO como holdout
         self.calibrated_model = CalibratedClassifierCV(
             base_model, method='isotonic', cv=3
         )
-        self.calibrated_model.fit(X_train_prep, y_train_prep)
+        # Usar dados de validação para calibração (evita usar dados de treino)
+        self.calibrated_model.fit(X_val_prep, y_val_prep)
         
-        logger.info(" Trend Expert treinado com sucesso!")
+        logger.info("✓ Trend Expert treinado com sucesso!")
     
     def _calculate_metrics(self, y_true: pd.Series, y_pred: np.ndarray, 
                           y_proba: np.ndarray, dataset_name: str) -> Dict[str, float]:

@@ -284,14 +284,15 @@ class GatingSystem:
             y_val_prep, val_pred, val_proba, "Validation"
         )
         
-        # Calibrar probabilidades
-        logger.info("Calibrando probabilidades do gating...")
+        # Calibrar probabilidades usando dados de VALIDAÇÃO (evita data leakage)
+        logger.info("Calibrando probabilidades do gating com dados de validação...")
         self.calibrated_model = CalibratedClassifierCV(
             self.model, method='isotonic', cv=3
         )
-        self.calibrated_model.fit(X_gating_train_scaled, y_train_prep)
+        # Usar dados de validação para calibração
+        self.calibrated_model.fit(X_gating_val_scaled, y_val_prep)
         
-        logger.info(" Sistema de gating treinado com sucesso!")
+        logger.info("✓ Sistema de gating treinado com sucesso!")
     
     def _calculate_metrics(self, y_true: pd.Series, y_pred: np.ndarray, 
                           y_proba: np.ndarray, dataset_name: str) -> Dict[str, float]:

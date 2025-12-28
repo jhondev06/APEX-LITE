@@ -1,0 +1,91 @@
+# APEX-Lite System Configuration
+# Copy this file to config.yaml and fill in your credentials
+
+system:
+  name: "APEX-Lite"
+  version: "1.0.0"
+  mode: "mt5" # Options: crypto-only, mt5
+
+mt5:
+  login: YOUR_LOGIN_HERE
+  password: "YOUR_PASSWORD_HERE"
+  server: "YOUR_SERVER_HERE"
+  path: "" # Optional: Path to terminal64.exe
+  
+data:
+  data_path: "data"
+  symbols:
+    - "EURUSD"
+    - "BTCUSD"
+    - "USDJPY"
+  timeframe: "4h"
+  years_history: 7
+
+# Estratégia H4 - Baixa Frequência / Alta Probabilidade
+strategy:
+  name: "H4_LowFrequency"
+  timeframe: "4h"
+  min_confidence: 0.70
+  max_trades_per_day: 3
+  signal_cooldown_hours: 4
+
+features:
+  total_count: 30
+  categories:
+    - "price_action"
+    - "volume"
+    - "volatility"
+    - "momentum"
+    - "trend"
+    - "support_resistance"
+
+labeling:
+  horizon: 6
+  profit_multiplier: 1.8
+  stop_multiplier: 1.0
+  use_volatility_barriers: true
+  embargo_periods: 5
+  min_samples_per_class: 100
+  avg_holding_period_minutes: 960
+
+training:
+  test_size: 0.2
+  val_size: 0.15
+  n_splits: 5
+  random_state: 42
+  early_stopping_rounds: 50
+
+lightgbm:
+  n_estimators: 300
+  max_depth: 6
+  learning_rate: 0.05
+  min_child_samples: 50
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_alpha: 0.1
+  reg_lambda: 0.1
+
+risk:
+  max_position_size: 0.02
+  max_daily_loss: 0.05
+  max_drawdown: 0.10
+  stop_loss_atr_multiplier: 2.0
+  take_profit_atr_multiplier: 3.0
+  max_correlation: 0.7
+  max_positions: 5
+
+execution:
+  slippage_tolerance: 0.001
+  order_timeout: 30
+  retry_attempts: 3
+  retry_delay: 5
+
+monitoring:
+  heartbeat_interval: 60
+  metrics_interval: 300
+  log_level: "INFO"
+
+telegram:
+  enabled: false
+  bot_token: "YOUR_BOT_TOKEN"
+  chat_id: "YOUR_CHAT_ID"
