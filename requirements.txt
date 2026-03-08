@@ -172,9 +172,6 @@ watchdog>=3.0.0
 # ib-insync>=0.9.86
 # ibapi>=10.19.2
 
-# Optional: MetaTrader 5
-# MetaTrader5>=5.0.45
-
 # Optional: Blockchain/DeFi
 # web3>=6.9.0
 # eth-account>=0.9.0

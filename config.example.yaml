@@ -12,6 +12,12 @@ mt5:
   server: "YOUR_SERVER_HERE"
   path: "" # Optional: Path to terminal64.exe
   
+crypto:
+  exchange: "binance"
+  api_key: "YOUR_BINANCE_API_KEY"
+  api_secret: "YOUR_BINANCE_SECRET"
+  sandbox: false
+  
 data:
   data_path: "data"
   symbols:
