@@ -1,0 +1,66 @@
+# ============================================================
+# Breakout Detector - Detector Probabilistico de Rompimentos
+# Foco: rompimentos reais vs falsos (80%+ sao falsos)
+# ============================================================
+
+symbols:
+  - BTCUSDT
+  - ETHUSDT
+
+timeframe: "1m"
+lookback_years: 5
+
+features:
+  window_squeeze: 20
+  window_volatility: 20
+  atr_period: 14
+  bb_period: 20
+  bb_std: 2.0
+  kc_period: 20
+  kc_atr_mult: 2.0
+  momentum_periods: [5, 10, 20]
+  volume_ma_periods: [5, 10, 20]
+  hurst_window: 100
+
+labeling:
+  horizon_bars: 60
+  profit_atr_mult: 2.0
+  stop_atr_mult: 1.0
+  embargo_bars: 60
+  min_return_bps: 10
+
+model:
+  objective: "binary"
+  metric: "binary_logloss"
+  boosting_type: "gbdt"
+  num_leaves: 31
+  max_depth: 6
+  learning_rate: 0.03
+  feature_fraction: 0.7
+  bagging_fraction: 0.7
+  bagging_freq: 5
+  reg_alpha: 0.1
+  reg_lambda: 0.1
+  min_child_samples: 30
+  n_estimators: 1000
+  early_stopping_rounds: 100
+  random_state: 42
+  verbose: -1
+
+validation:
+  train_ratio: 0.60
+  val_ratio: 0.20
+  test_ratio: 0.20
+
+thresholds:
+  min_probability: 0.15
+  weak_probability: 0.30
+  strong_probability: 0.50
+
+dirs:
+  data_raw: "data/raw"
+  data_processed: "data/processed"
+  features: "data/features"
+  labels: "data/labels"
+  models: "artifacts/models"
+  signals: "signals"
