@@ -347,15 +347,34 @@ class Config:
         self._load_config()
         self._load_env_vars()
     
+    def _resolve_env_vars(self, data):
+        """Recursively resolve ${ENV_VAR} and ${ENV_VAR:-default} patterns"""
+        import re
+        if isinstance(data, dict):
+            return {k: self._resolve_env_vars(v) for k, v in data.items()}
+        elif isinstance(data, list):
+            return [self._resolve_env_vars(item) for item in data]
+        elif isinstance(data, str):
+            def _replace(match):
+                expr = match.group(1)
+                if ':-' in expr:
+                    var, default = expr.split(':-', 1)
+                    return os.environ.get(var.strip(), default.strip())
+                return os.environ.get(expr.strip(), '')
+            return re.sub(r'\$\{([^}]+)\}', _replace, data)
+        return data
+
     def _load_config(self):
         """Load configuration from YAML file"""
         config_file = Path(self.config_path)
-        
+
         if not config_file.exists():
             raise FileNotFoundError(f"Config file not found: {self.config_path}")
-        
+
         with open(config_file, 'r', encoding='utf-8') as f:
-            config_data = yaml.safe_load(f) or {}
+            raw_data = yaml.safe_load(f) or {}
+
+        config_data = self._resolve_env_vars(raw_data)
         
         # Initialize configuration sections
         self.data = DataConfig(**config_data.get('data', {}))

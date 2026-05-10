@@ -43,6 +43,11 @@ class PositionInfo:
     unrealized_pnl_pct: float
     duration_hours: float
     confidence: float
+    entry_time: datetime = None  # type: ignore — set via __post_init__
+
+    def __post_init__(self):
+        if self.entry_time is None:
+            self.entry_time = datetime.now()
 
 
 class RiskManager:
@@ -236,9 +241,11 @@ class RiskManager:
             return True, f"Profit target reached: {position.unrealized_pnl_pct:.2%}"
         
         # Time-based exit
-        max_holding_hours = self.config.labeling.horizon_hours * 3
-        position.duration_hours = (current_time - datetime.fromisoformat(str(position.entry_price))).total_seconds() / 3600
-        
+        # horizon is in minutes; convert to hours and multiply by 3 for max holding
+        horizon_minutes = getattr(self.config.labeling, 'horizon', 60)
+        max_holding_hours = (horizon_minutes / 60) * 3
+        position.duration_hours = (current_time - position.entry_time).total_seconds() / 3600
+
         if position.duration_hours > max_holding_hours:
             return True, f"Maximum holding period exceeded: {position.duration_hours:.1f}h"
         

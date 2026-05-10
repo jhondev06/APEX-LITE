@@ -250,7 +250,9 @@ class SimpleBacktest:
     def _check_exit_conditions(self, trade: Trade, timestamp: datetime, current_price: float) -> Optional[str]:
         """Check if trade should be closed"""
         # Time-based exit (max holding period)
-        max_holding_hours = self.config.labeling.horizon_hours * 2  # 2x labeling horizon
+        # horizon is in minutes; convert to hours and double
+        horizon_minutes = getattr(self.config.labeling, 'horizon', 60)
+        max_holding_hours = (horizon_minutes / 60) * 2
         if (timestamp - trade.entry_time).total_seconds() / 3600 > max_holding_hours:
             return 'time_exit'
         

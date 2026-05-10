@@ -1,18 +1,39 @@
 # APEX-Lite System Configuration
-# Configurações gerais do sistema de trading
+# Copy this file to config.yaml and fill in your credentials
 
 system:
   name: "APEX-Lite"
   version: "1.0.0"
-  mode: "crypto-only"
+  mode: "mt5" # Options: crypto-only, mt5
+
+mt5:
+  login: ${MT5_LOGIN}
+  password: ${MT5_PASSWORD}
+  server: ${MT5_SERVER}
+  path: "" # Optional: Path to terminal64.exe
+
+crypto:
+  exchange: "binance"
+  api_key: ${BINANCE_API_KEY}
+  api_secret: ${BINANCE_SECRET}
+  sandbox: false
   
 data:
   data_path: "data"
   symbols:
-    - "BTCUSDT"
-    - "ETHUSDT"
-  timeframe: "1m"
-  years_history: 5
+    - "EURUSD"
+    - "BTCUSD"
+    - "USDJPY"
+  timeframe: "4h"
+  years_history: 7
+
+# Estratégia H4 - Baixa Frequência / Alta Probabilidade
+strategy:
+  name: "H4_LowFrequency"
+  timeframe: "4h"
+  min_confidence: 0.70
+  max_trades_per_day: 3
+  signal_cooldown_hours: 4
 
 features:
   total_count: 30
@@ -23,82 +44,54 @@ features:
     - "momentum"
     - "trend"
     - "support_resistance"
-    - "market_structure"
 
 labeling:
-  classes:
-    buy: 1
-    sell: 0
-    hold: "filtered_out"
-  avg_holding_period_minutes: 57
-  expected_distribution:
-    buy: 0.50
-    sell: 0.50
+  horizon: 6
+  profit_multiplier: 1.8
+  stop_multiplier: 1.0
+  use_volatility_barriers: true
+  embargo_periods: 5
+  min_samples_per_class: 100
+  avg_holding_period_minutes: 960
 
-models:
-  # Diretório para artefatos de modelos
-  artifacts_dir: "artifacts"
-  
-  # Especialistas
-  experts:
-    breakout:
-      name: "Breakout Expert"
-      algorithm: "LGBM"
-      focus: "squeeze_momentum"
-      
-    trend:
-      name: "Trend Expert"
-      algorithm: "LGBM"
-      focus: "trend_regime"
-  
-  # Sistema de gating
-  gating:
-    name: "Expert Gating"
-    algorithm: "LogisticRegression"
-    regularization: "L2"
-    
-  # Calibração
-  calibration:
-    method: "isotonic"
-    
-validation:
-  # Purged K-Fold
-  method: "purged_kfold"
+training:
+  test_size: 0.2
+  val_size: 0.15
   n_splits: 5
-  embargo_minutes: 60
-  
-  # Métricas de avaliação
-  metrics:
-    - "roc_auc"
-    - "brier_score"
-    - "ks_test"
-    - "precision"
-    - "recall"
-    - "f1_score"
+  random_state: 42
+  early_stopping_rounds: 50
+
+lightgbm:
+  n_estimators: 300
+  max_depth: 6
+  learning_rate: 0.05
+  min_child_samples: 50
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_alpha: 0.1
+  reg_lambda: 0.1
 
 risk:
-  base_risk_pct: 0.15
-  base_risk_per_trade: 0.01
-  max_daily_risk_pct: 1.0
-  max_position_usd: 1000
-  consecutive_losses_limit: 3
-  daily_dd_limit_pct: 3.0
-  cooldown_minutes: 5
-  max_position_size: 0.10
-  max_total_exposure: 0.80
-  max_correlation_exposure: 0.30
-  max_daily_risk: 0.02
+  max_position_size: 0.02
   max_daily_loss: 0.05
-  max_daily_trades: 50
-  max_consecutive_losses: 5
-  max_drawdown: 0.15
+  max_drawdown: 0.10
+  stop_loss_atr_multiplier: 2.0
+  take_profit_atr_multiplier: 3.0
+  max_correlation: 0.7
+  max_positions: 5
 
-logging:
-  level: "INFO"
-  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-  file: "logs/apex_lite.log"
-  
-  # Logs específicos
-  training_log: "logs/training.log"
-  backtest_log: "logs/backtest.log"
-  validation_log: "logs/validation.log"
+execution:
+  slippage_tolerance: 0.001
+  order_timeout: 30
+  retry_attempts: 3
+  retry_delay: 5
+
+monitoring:
+  heartbeat_interval: 60
+  metrics_interval: 300
+  log_level: "INFO"
+
+telegram:
+  enabled: ${TELEGRAM_ENABLED:-false}
+  bot_token: ${TELEGRAM_BOT_TOKEN}
+  chat_id: ${TELEGRAM_CHAT_ID}

@@ -34,7 +34,8 @@ requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry.scripts]
-apex-build = "apex_lite.scripts.build_dataset:main"
-apex-train = "apex_lite.scripts.train_models:main"
-apex-backtest = "apex_lite.scripts.run_backtest:main"
-apex-live = "apex_lite.scripts.run_live:main"
+apex-train = "scripts.train_models:main"
+apex-backtest = "scripts.run_backtest:main"
+apex-live-crypto = "scripts.run_live_crypto:main"
+apex-live-h4 = "scripts.run_live_h4:main"
+apex-breakout = "breakout_detector.run:main"

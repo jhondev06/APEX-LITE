@@ -246,20 +246,17 @@ class BreakoutExpert:
             y_val_prep, val_pred, val_proba, "Validation"
         )
         
-        # Calibrar probabilidades usando dados de VALIDAÇÃO (evita data leakage)
-        logger.info("Calibrando probabilidades com dados de validação...")
-        # Criar modelo base sem early stopping para calibração
+        # Calibrar probabilidades nos dados de TREINO com cv=3
+        # O cv=3 internamente divide o treino em folds para evitar overfitting
+        # Calibrar na validacao e data leakage - inflaciona metricas artificialmente
+        logger.info("Calibrando probabilidades com dados de treino (cv=3)...")
         base_model_params = self.model_params.copy()
         base_model_params.pop('early_stopping_rounds', None)
         base_model = LGBMClassifier(**base_model_params)
-        
-        # Calibrar com cv=3 usando dados de VALIDAÇÃO como holdout
-        # Isso é mais robusto que usar dados de treino
         self.calibrated_model = CalibratedClassifierCV(
             base_model, method='isotonic', cv=3
         )
-        # Usar dados de validação para calibração (evita usar dados de treino)
-        self.calibrated_model.fit(X_val_prep, y_val_prep)
+        self.calibrated_model.fit(X_train_prep, y_train_prep)
         
         logger.info("✓ Breakout Expert treinado com sucesso!")
     

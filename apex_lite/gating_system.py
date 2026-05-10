@@ -284,13 +284,14 @@ class GatingSystem:
             y_val_prep, val_pred, val_proba, "Validation"
         )
         
-        # Calibrar probabilidades usando dados de VALIDAÇÃO (evita data leakage)
-        logger.info("Calibrando probabilidades do gating com dados de validação...")
+        # Calibrar probabilidades nos dados de TREINO com cv=3
+        # O cv=3 internamente divide o treino em folds para evitar overfitting
+        # Calibrar na validacao e data leakage - inflaciona metricas artificialmente
+        logger.info("Calibrando probabilidades do gating com dados de treino (cv=3)...")
         self.calibrated_model = CalibratedClassifierCV(
             self.model, method='isotonic', cv=3
         )
-        # Usar dados de validação para calibração
-        self.calibrated_model.fit(X_gating_val_scaled, y_val_prep)
+        self.calibrated_model.fit(X_gating_train_scaled, y_train_prep)
         
         logger.info("✓ Sistema de gating treinado com sucesso!")
     
